@@ -29,7 +29,6 @@ class FPGA:
         time.sleep(0.05)
         # Read response (line-based)
         raw = self.serial.readline()
-        decoded = raw.decode('utf-8', errors='ignore').strip()
         if decode:
             return raw.decode('utf-8', errors='ignore').strip()
         return raw

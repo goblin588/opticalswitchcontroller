@@ -4,22 +4,24 @@ from fpga_serial.commands import FPGA
 import sys
 
 def main():
+    port = sys.argv[1] if len(sys.argv) > 1 else '/dev/ttyUSB0'
     root = Path(__file__).resolve().parents[1]
     macro_file = root / "assets" / "terminal_macros.txt"
-    ser = SerialLink(
-            port='/dev/ttyUSB0', 
-            baud_rate=115200, 
-            )
-    # ser.connect()
+
+    ser = SerialLink(port=port, baud_rate=115200)
+    ser.connect()
 
     fpga = FPGA(ser, macro_file)
 
-    print(f'Available FPGA Commands: ',fpga.macros.keys())
+    def show_commands():
+        print("Available commands:", ", ".join(fpga.macros.keys()))
+
+    show_commands()
     try:
         while True:
-            n = input("Enter cmd to send, type 'h' to see command list again or 'e' to exit program: \n")        
+            n = input("\nEnter command (h=help, e=exit): ").strip()
             if n.lower() == 'h':
-                print(f"Available FPGA Commands: {fpga.macros.keys()}")
+                show_commands()
             elif n.lower() == 'e':
                 break
             elif n in fpga.macros:
@@ -29,8 +31,8 @@ def main():
                 print(f"'{n}' is not a valid command")
     except KeyboardInterrupt:
         print("\nExiting...")
-    # finally:
-    #     ser.disconnect()
+    finally:
+        ser.disconnect()
 
 if __name__ == "__main__":
     main()
